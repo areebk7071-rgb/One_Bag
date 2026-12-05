@@ -57,8 +57,14 @@ export function DonorsPage() {
     setSearchParams(params, { replace: false });
   };
 
+  const handleFilterChange = (next: DonorSearchFilters) => {
+    setDraftFilters(next);
+    commitFilters(next);
+  };
+
   const handleApply = () => {
     commitFilters(draftFilters);
+    void refresh();
   };
 
   const handleClear = () => {
@@ -94,7 +100,7 @@ export function DonorsPage() {
 
       <SearchFilters
         draftFilters={draftFilters}
-        onDraftChange={setDraftFilters}
+        onDraftChange={handleFilterChange}
         onApply={handleApply}
         onClear={handleClear}
         loading={loading}
