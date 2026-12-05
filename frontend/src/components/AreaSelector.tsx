@@ -45,7 +45,7 @@ export function AreaSelector({
           required={required}
           aria-invalid={Boolean(error)}
           onChange={(e) => onChange(e.target.value as KarachiArea | '')}
-          className={`min-h-[44px] w-full appearance-none rounded-xl border bg-white py-2.5 pr-9 pl-9 text-sm font-medium text-slate-900 focus:ring-2 focus:outline-none ${
+          className={`min-h-[44px] w-full appearance-none rounded-xl border bg-white py-2.5 pr-9 pl-9 text-base font-medium text-slate-900 focus:ring-2 focus:outline-none sm:text-sm ${
             error
               ? 'border-red-400 focus:border-red-600 focus:ring-red-600/20'
               : 'border-slate-200 focus:border-red-700 focus:ring-red-700/20'
