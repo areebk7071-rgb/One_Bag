@@ -143,3 +143,22 @@ export async function getCurrentUser(): Promise<ApiResponse<User | null>> {
     return fail(normalizeSupabaseError(err, 'Failed to fetch current user.'));
   }
 }
+
+export function subscribeToAuthChanges(
+  callback: (user: User | null) => void,
+): () => void {
+  const clientRes = getSupabaseClient();
+  if (!clientRes.ok) {
+    return () => {};
+  }
+
+  const {
+    data: { subscription },
+  } = clientRes.data.auth.onAuthStateChange((_event, session) => {
+    callback(session?.user ?? null);
+  });
+
+  return () => {
+    subscription.unsubscribe();
+  };
+}

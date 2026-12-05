@@ -1,9 +1,15 @@
 # OneBag — Karachi Blood Donor Discovery
 
-**Vibe Forge 2026 (Track B: Code for Karachi / Healthcare)**  
-**Current Stage:** Foundation Stage (Frontend scaffold, strict TypeScript contracts, routing, and safe Supabase initialization)
+**The right donor. The right neighbourhood. Faster.**  
+Built for **Vibe Forge 2026 (Track B: Code for Karachi / Healthcare)** using React, Vite, TypeScript, Tailwind CSS v4, and Supabase.
 
-OneBag connects families searching for blood donors in **Karachi, Pakistan** with willing, consenting donors in their neighbourhood.
+## Features
+
+- **Landing Page (`/`)**: Clear OneBag mission, 8 tactile blood group shortcut cards linking to `/donors?blood_group=...`, 3-step workflow, and self-reported availability notice.
+- **Donor Discovery (`/donors`)**: Public (no-login) blood donor search with blood group filter, controlled Karachi neighbourhood filter, availability filter, URL query-param synchronization (`useSearchParams`), relative confirmation timestamps, and consent-gated phone reveal (`tel:` call link + copy, with calling disabled on `is_demo` profiles).
+- **Donor Registration (`/register`)**: Email/password sign-up with Pakistani mobile validation (`03XX-XXXXXXX`), blood group & Karachi area selectors, and an unchecked-by-default explicit contact consent checkbox.
+- **Donor Login (`/login`)**: Email/password sign-in redirecting authenticated donors to `/dashboard`.
+- **Protected Donor Dashboard (`/dashboard`)**: Live `"Available to Donate"` switch, separate `"Confirm My Availability"` button refreshing server `last_confirmed_at`, profile editing with consent confirmation dialog, and logout.
 
 ## Directory Structure
 
@@ -11,66 +17,61 @@ OneBag connects families searching for blood donors in **Karachi, Pakistan** wit
 onebag/
 ├── frontend/
 │   ├── src/
-│   │   ├── assets/          # Brand mark SVG
-│   │   ├── components/      # Reusable loading, error, and empty state components
-│   │   ├── hooks/           # Shared async state hook
-│   │   ├── layouts/         # Mobile-responsive BaseLayout with header & bottom tabs
-│   │   ├── pages/           # Placeholder routes: /, /donors, /register, /login, /dashboard
-│   │   ├── services/        # Safe Supabase client (supabase.ts)
-│   │   ├── types/           # Strict TS types (blood, karachi, donor, api)
-│   │   └── utils/           # Environment configuration helper
-│   ├── public/              # Static favicon
+│   │   ├── assets/          # Brand SVG mark
+│   │   ├── components/      # Navbar, Footer, DonorCard, ContactDonor, SearchFilters, etc.
+│   │   ├── hooks/           # useAuth, useToast, useDonorSearch, useDonorProfile, useAsyncState
+│   │   ├── layouts/         # BaseLayout
+│   │   ├── pages/           # LandingPage, DonorsPage, RegisterPage, LoginPage, DashboardPage
+│   │   ├── services/        # supabase, authService, donorService, discoveryService, errorNormalizer
+│   │   ├── types/           # blood, karachi, donor, api
+│   │   └── utils/           # env, time, validation
+│   ├── public/
 │   ├── .env.example
 │   ├── index.html
-│   ├── vite.config.ts       # React + @tailwindcss/vite
+│   ├── package.json
 │   ├── tsconfig.json
-│   └── package.json
+│   ├── vercel.json
+│   └── vite.config.ts
 ├── backend/
 │   ├── supabase/
-│   │   ├── migrations/      # Ready for Prompt 2 SQL schema, RLS & RPCs
-│   │   ├── functions/       # Ready for optional Edge Functions
-│   │   └── seed.sql         # Ready for Prompt 2 Karachi seed data
+│   │   ├── migrations/      # 0001_create_donors_table.sql, 0002_rls_and_search_rpc.sql
+│   │   ├── seed.sql         # 15 fictional demo donors (is_demo = true)
+│   │   └── verify_rls_and_rpc.sql
 │   └── README.md
 ├── .env.example
 ├── README.md
 └── .gitignore
 ```
 
-## Required Environment Variables
+## Setup & Run Instructions
 
-| Variable | Location | Description |
-| :--- | :--- | :--- |
-| `VITE_SUPABASE_URL` | `frontend/.env.local` (or Vercel) | Your Supabase project URL (`https://<ref>.supabase.co`) |
-| `VITE_SUPABASE_ANON_KEY` | `frontend/.env.local` (or Vercel) | Your Supabase public `anon` key (never use `service_role` in frontend) |
-
-Both [`.env.example`](./.env.example) and [`frontend/.env.example`](./frontend/.env.example) document these variables.
-
-## Local Setup Instructions
-
-### 1. Install Frontend Dependencies
-```bash
-cd frontend
-npm install
-```
-
-### 2. Connect a Supabase Project
+### 1. Supabase Backend Setup
 1. Create a project at [supabase.com](https://supabase.com).
-2. Open **Project Settings → API** and copy your **Project URL** and **anon public key**.
-3. Create `frontend/.env.local` from the template:
+2. In **SQL Editor**, run:
+   - `backend/supabase/migrations/202612050001_create_donors_table.sql`
+   - `backend/supabase/migrations/202612050002_rls_and_search_rpc.sql`
+   - `backend/supabase/seed.sql`
+3. In **Authentication → Providers → Email**, keep email auth enabled (and disable **Confirm email** for instant hackathon demo sign-ups).
+
+### 2. Frontend Setup
+1. Install Node.js LTS (v20+ or v22+).
+2. Configure environment variables:
    ```bash
+   cd frontend
    cp .env.example .env.local
    ```
-4. Paste your `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` into `frontend/.env.local`.
+   Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from **Supabase Project Settings → API**.
+3. Install dependencies, verify build, and start the dev server:
+   ```bash
+   npm install
+   npm run build
+   npm run dev
+   ```
 
-> Note: If environment variables are not configured yet, OneBag still boots safely without crashing and displays a non-blocking setup status notice.
+### 3. Deploy to Vercel
+- Connect your GitHub repository in Vercel with **Root Directory** set to `frontend`.
+- Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to Vercel Environment Variables.
+- `frontend/vercel.json` handles SPA routing rewrites for `/donors`, `/register`, `/login`, and `/dashboard`.
 
-### 3. Run & Verify Locally
-```bash
-cd frontend
-npm run dev      # Start Vite dev server
-npm run build    # Run tsc --noEmit and Vite production build
-```
-
-## Ready for Prompt 2 (Backend Development)
-- `backend/supabase/` structure is initialized and documented.
-- Frontend shared contracts (`BloodGroup`, `KarachiNeighbourhood`, `Donor`, `DonorPublicListing`, `DonorSearchFilters`, `ApiResponse<T>`) are ready for PostgreSQL schema alignment and RPC service implementation.
+## Medical & Emergency Disclaimer
+OneBag connects families with willing donors. Donor availability and blood compatibility must be confirmed directly with the donor and treating hospital. In an emergency, contact your hospital immediately.
