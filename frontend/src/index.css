@@ -1,13 +1,36 @@
 @import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/figtree";
 
+/*
+ * OneBag palette: arterial red on cool "saline" neutrals.
+ * The slate and red scales are redefined so every screen shares one identity.
+ */
 @theme {
-  --color-brand: #b91c1c;
-  --color-brand-hover: #991b1b;
-  --color-surface: #ffffff;
-  --color-canvas: #f8fafc;
-  --color-ink: #0f172a;
-  --color-success: #15803d;
-  --color-border: #e2e8f0;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", ui-sans-serif, sans-serif;
+
+  --color-slate-50: #f1f6f6;
+  --color-slate-100: #e5eeee;
+  --color-slate-200: #d3e0e1;
+  --color-slate-300: #b4c8ca;
+  --color-slate-400: #7f989c;
+  --color-slate-500: #566f74;
+  --color-slate-600: #425a60;
+  --color-slate-700: #2e454b;
+  --color-slate-800: #1c3138;
+  --color-slate-900: #0e2128;
+
+  --color-red-50: #fdf0f1;
+  --color-red-100: #fbdde1;
+  --color-red-200: #f5bac2;
+  --color-red-300: #ea8794;
+  --color-red-400: #db5265;
+  --color-red-600: #c41e3a;
+  --color-red-700: #ab1230;
+  --color-red-800: #8b0d27;
+  --color-red-900: #6d0a1f;
+  --color-red-950: #43040f;
 }
 
 @layer base {
@@ -17,19 +40,26 @@
   }
 
   html {
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-      Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     min-height: 100dvh;
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
     padding-top: env(safe-area-inset-top);
     padding-right: env(safe-area-inset-right);
-    padding-bottom: env(safe-area-inset-bottom);
     padding-left: env(safe-area-inset-left);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-red-700);
+    outline-offset: 2px;
   }
 
   /* Prevent iOS Safari auto-zoom on form controls */
@@ -37,5 +67,18 @@
   select,
   textarea {
     font-size: 16px;
+  }
+
+  dialog::backdrop {
+    background: rgb(14 33 40 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

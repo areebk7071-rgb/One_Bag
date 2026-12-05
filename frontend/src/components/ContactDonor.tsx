@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Check, Copy, Info, Phone, PhoneOff } from 'lucide-react';
-import type { DonorPublicListing } from '../types';
+import { Check, Copy, Info, MessageCircle, Phone, PhoneOff } from 'lucide-react';
+import type { BloodGroup, DonorPublicListing } from '../types';
 import { validatePakistaniPhone } from '../utils/validation';
 import { Button } from './Button';
 
 interface ContactDonorProps {
   donor: DonorPublicListing;
+  neededGroup?: BloodGroup | null;
 }
 
-export function ContactDonor({ donor }: ContactDonorProps) {
+export function ContactDonor({ donor, neededGroup = null }: ContactDonorProps) {
   const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -33,6 +34,13 @@ export function ContactDonor({ donor }: ContactDonorProps) {
   const telHref = parsedPhone.valid
     ? parsedPhone.telHref
     : `tel:${donor.phone.replace(/[^\d+]/g, '')}`;
+
+  const message = `Assalam o alaikum ${donor.full_name}, I found you on OneBag. We need ${
+    neededGroup ? `blood for a ${neededGroup} patient` : 'a blood donation'
+  }. Are you able to help?`;
+  const whatsappHref = parsedPhone.valid
+    ? `https://wa.me/${parsedPhone.telHref.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
+    : null;
 
   const handleCopy = async () => {
     try {
@@ -91,13 +99,26 @@ export function ContactDonor({ donor }: ContactDonorProps) {
           </p>
         </div>
       ) : (
-        <a
-          href={telHref}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-red-800"
-        >
-          <Phone className="h-4 w-4" aria-hidden="true" />
-          Call {donor.full_name}
-        </a>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <a
+            href={telHref}
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800"
+          >
+            <Phone className="h-4 w-4" aria-hidden="true" />
+            Call
+          </a>
+          {whatsappHref && (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-green-700 bg-white px-4 py-2.5 text-sm font-semibold text-green-800 hover:bg-green-50"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              WhatsApp
+            </a>
+          )}
+        </div>
       )}
     </div>
   );

@@ -1,12 +1,13 @@
 import { AlertCircle } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
+import { TabBar } from '../components/TabBar';
 import { Footer } from '../components/Footer';
 import { Navbar } from '../components/Navbar';
 import { supabaseEnv } from '../services';
 
 export function BaseLayout() {
   return (
-    <div className="flex min-h-dvh flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-dvh flex-col bg-slate-50 pb-[calc(60px+env(safe-area-inset-bottom))] text-slate-900 md:pb-0">
       <Navbar />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:py-8">
@@ -35,6 +36,7 @@ export function BaseLayout() {
       </main>
 
       <Footer />
+      <TabBar />
     </div>
   );
 }

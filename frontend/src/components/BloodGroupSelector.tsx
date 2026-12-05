@@ -48,14 +48,14 @@ export function BloodGroupSelector({
         id={id}
         role="group"
         aria-label={label}
-        className={`grid gap-2 ${allowAll ? 'grid-cols-3 sm:grid-cols-9' : 'grid-cols-4 sm:grid-cols-8'}`}
+        className={`grid gap-2 ${allowAll ? 'grid-cols-4 sm:grid-cols-9' : 'grid-cols-4 sm:grid-cols-8'}`}
       >
         {allowAll && (
           <button
             type="button"
             aria-pressed={value === null}
             onClick={() => onChange(null)}
-            className={`col-span-3 min-h-[44px] rounded-xl border px-3 text-xs font-semibold transition-colors sm:col-span-1 ${
+            className={`col-span-4 min-h-[44px] rounded-xl border px-3 text-xs font-semibold transition-colors sm:col-span-1 ${
               value === null
                 ? 'border-slate-900 bg-slate-900 text-white'
                 : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'

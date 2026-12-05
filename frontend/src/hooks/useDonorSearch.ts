@@ -1,47 +1,41 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { searchDonors } from '../services';
 import type { ApiError, DonorPublicListing, DonorSearchFilters } from '../types';
+import { matchDonors } from '../utils/matching';
 
 export function useDonorSearch(filters: DonorSearchFilters) {
+  const { bloodGroup, area, onlyAvailable, includeCompatible, includeNearby } = filters;
   const [donors, setDonors] = useState<DonorPublicListing[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<ApiError | null>(null);
-  const [hasSearched, setHasSearched] = useState<boolean>(false);
+  const latestRequest = useRef(0);
 
-  const executeSearch = useCallback(async (activeFilters: DonorSearchFilters) => {
+  const refresh = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
     setError(null);
 
-    const res = await searchDonors(activeFilters);
+    const active = { bloodGroup, area, onlyAvailable, includeCompatible, includeNearby };
+    // The search function takes one group and one area, so widen the query and match here.
+    const res = await searchDonors({
+      bloodGroup: includeCompatible ? null : bloodGroup,
+      area: includeNearby ? null : area,
+      onlyAvailable,
+    });
+    if (request !== latestRequest.current) return; // a newer search replaced this one
+
     if (res.ok) {
-      const sorted = [...res.data].sort(
-        (a, b) =>
-          new Date(b.last_confirmed_at).getTime() - new Date(a.last_confirmed_at).getTime(),
-      );
-      setDonors(sorted);
-      setError(null);
+      setDonors(matchDonors(res.data, active));
     } else {
       setDonors([]);
       setError(res.error);
     }
-
-    setHasSearched(true);
     setLoading(false);
-  }, []);
+  }, [bloodGroup, area, onlyAvailable, includeCompatible, includeNearby]);
 
   useEffect(() => {
-    void executeSearch(filters);
-  }, [filters.bloodGroup, filters.area, filters.onlyAvailable, executeSearch]);
+    void refresh();
+  }, [refresh]);
 
-  const refresh = useCallback(() => {
-    return executeSearch(filters);
-  }, [executeSearch, filters]);
-
-  return {
-    donors,
-    loading,
-    error,
-    hasSearched,
-    refresh,
-  };
+  return { donors, loading, error, refresh };
 }

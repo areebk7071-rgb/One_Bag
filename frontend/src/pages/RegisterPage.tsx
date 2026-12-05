@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AreaSelector } from '../components/AreaSelector';
+import { BloodGroupBadge } from '../components/BloodGroupBadge';
 import { BloodGroupSelector } from '../components/BloodGroupSelector';
 import { Button } from '../components/Button';
 import { ErrorState } from '../components/ErrorState';
@@ -215,6 +216,24 @@ export function RegisterPage() {
           required
           error={fieldErrors.area}
         />
+
+        <div aria-label="Preview of your public listing" className="rounded-xl border border-dashed border-slate-300 p-4">
+          <p className="mb-3 text-sm font-semibold">How families will see you</p>
+          <div className="flex items-center gap-3">
+            {bloodGroup ? (
+              <BloodGroupBadge bloodGroup={bloodGroup} />
+            ) : (
+              <span className="flex h-14 w-[52px] shrink-0 items-center justify-center rounded-t-lg rounded-b-2xl bg-slate-200 font-bold text-slate-500">
+                ?
+              </span>
+            )}
+            <div className="min-w-0 text-sm">
+              <p className="truncate font-bold">{fullName.trim() || 'Your name'}</p>
+              <p className="text-slate-600">{area || 'Your neighbourhood'}, Karachi</p>
+              <p className="font-mono text-slate-600">{phone.trim() || '03XX-XXXXXXX'}</p>
+            </div>
+          </div>
+        </div>
 
         {/* Unchecked-by-default Explicit Consent Checkbox */}
         <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-4">

@@ -6,6 +6,7 @@ import { AvailabilityBadge } from '../components/AvailabilityBadge';
 import { BloodGroupBadge } from '../components/BloodGroupBadge';
 import { BloodGroupSelector } from '../components/BloodGroupSelector';
 import { Button } from '../components/Button';
+import { ConfirmDialog, type ConfirmRequest } from '../components/ConfirmDialog';
 import { ErrorState } from '../components/ErrorState';
 import { FormInput } from '../components/FormInput';
 import { LoadingState } from '../components/LoadingState';
@@ -39,6 +40,12 @@ export function DashboardPage() {
   const [contactConsent, setContactConsent] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
+  const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null);
+  const askConfirm = (title: string, message: string, confirmLabel: string) =>
+    new Promise<boolean>((resolve) =>
+      setConfirmRequest({ title, message, confirmLabel, resolve }),
+    );
+
   useEffect(() => {
     if (!profile) return;
     setFullName(profile.full_name);
@@ -63,8 +70,10 @@ export function DashboardPage() {
     const nextAvailable = !profile.availability;
 
     if (!nextAvailable) {
-      const confirmed = window.confirm(
-        'Mark yourself as unavailable? You will be hidden from available donor search results until you mark yourself available again.',
+      const confirmed = await askConfirm(
+        'Pause your availability?',
+        'You will be hidden from available donor searches until you turn this back on.',
+        'Pause availability',
       );
       if (!confirmed) return;
     }
@@ -138,8 +147,10 @@ export function DashboardPage() {
 
     // Confirm critical consent revocation
     if (profile.contact_consent && !contactConsent) {
-      const confirmed = window.confirm(
-        'Revoke public contact consent? Your profile will no longer appear in public donor search results.',
+      const confirmed = await askConfirm(
+        'Remove contact consent?',
+        'Your profile will no longer appear in public donor search results.',
+        'Remove consent',
       );
       if (!confirmed) {
         setContactConsent(true);
@@ -187,7 +198,16 @@ export function DashboardPage() {
         </Button>
       </section>
 
+      <ConfirmDialog request={confirmRequest} onClose={() => setConfirmRequest(null)} />
+
       {error && <ErrorState message={error.message} />}
+
+      {profile?.availability && confirmation?.isStale && (
+        <p role="status" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+          Your last confirmation is over a week old. If you can still donate, tap{' '}
+          <strong>Confirm My Availability</strong> so families know.
+        </p>
+      )}
 
       {/* Availability Control & Profile Overview */}
       {profile && confirmation && (

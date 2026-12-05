@@ -49,4 +49,8 @@ export interface DonorSearchFilters {
   bloodGroup: BloodGroup | null;
   area: KarachiArea | null;
   onlyAvailable: boolean;
+  /** Also show donor groups whose red cells the requested group can receive. */
+  includeCompatible?: boolean;
+  /** Also show donors elsewhere in the selected area's zone. */
+  includeNearby?: boolean;
 }

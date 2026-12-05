@@ -5,8 +5,8 @@ Built for **Vibe Forge 2026 (Track B: Code for Karachi / Healthcare)** using Rea
 
 ## Features
 
-- **Landing Page (`/`)**: Clear OneBag mission, 8 tactile blood group shortcut cards linking to `/donors?blood_group=...`, 3-step workflow, and self-reported availability notice.
-- **Donor Discovery (`/donors`)**: Public (no-login) blood donor search with blood group filter, controlled Karachi neighbourhood filter, availability filter, URL query-param synchronization (`useSearchParams`), relative confirmation timestamps, and consent-gated phone reveal (`tel:` call link + copy, with calling disabled on `is_demo` profiles).
+- **Landing Page (`/`)**: Clear OneBag mission, an interactive blood bag that shows which groups can give red cells to the patient, 3-step workflow, and self-reported availability notice.
+- **Donor Discovery (`/donors`)**: Public (no-login) blood donor search with blood group filter, controlled Karachi neighbourhood filter, availability filter, compatible-group and same-zone widening, WhatsApp contact, shareable search links, URL query-param synchronization (`useSearchParams`), relative confirmation timestamps, and consent-gated phone reveal (`tel:` call link + copy, with calling disabled on `is_demo` profiles).
 - **Donor Registration (`/register`)**: Email/password sign-up with Pakistani mobile validation (`03XX-XXXXXXX`), blood group & Karachi area selectors, and an unchecked-by-default explicit contact consent checkbox.
 - **Donor Login (`/login`)**: Email/password sign-in redirecting authenticated donors to `/dashboard`.
 - **Protected Donor Dashboard (`/dashboard`)**: Live `"Available to Donate"` switch, separate `"Confirm My Availability"` button refreshing server `last_confirmed_at`, profile editing with consent confirmation dialog, and logout.

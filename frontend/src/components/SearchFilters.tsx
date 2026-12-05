@@ -1,80 +1,73 @@
-import type { FormEvent } from 'react';
-import { RotateCcw, Search } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import type { BloodGroup, DonorSearchFilters, KarachiArea } from '../types';
+import { RED_CELL_DONORS } from '../utils/compatibility';
+import { zoneOf } from '../utils/matching';
 import { AreaSelector } from './AreaSelector';
 import { BloodGroupSelector } from './BloodGroupSelector';
 import { Button } from './Button';
+import { ToggleRow } from './ToggleRow';
 
 interface SearchFiltersProps {
-  draftFilters: DonorSearchFilters;
-  onDraftChange: (next: DonorSearchFilters) => void;
-  onApply: () => void;
+  filters: DonorSearchFilters;
+  onChange: (next: DonorSearchFilters) => void;
   onClear: () => void;
-  loading?: boolean;
 }
 
-export function SearchFilters({
-  draftFilters,
-  onDraftChange,
-  onApply,
-  onClear,
-  loading = false,
-}: SearchFiltersProps) {
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    onApply();
-  };
+export function SearchFilters({ filters, onChange, onClear }: SearchFiltersProps) {
+  const { bloodGroup, area } = filters;
 
   return (
-    <form
-      onSubmit={handleSubmit}
+    <section
       aria-label="Donor search filters"
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
+      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
     >
       <BloodGroupSelector
         id="search-blood-group"
-        label="Blood Group"
-        value={draftFilters.bloodGroup}
-        onChange={(group: BloodGroup | null) =>
-          onDraftChange({ ...draftFilters, bloodGroup: group })
-        }
+        label="Patient’s blood group"
+        value={bloodGroup}
+        onChange={(group: BloodGroup | null) => onChange({ ...filters, bloodGroup: group })}
         allowAll
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-end">
-        <AreaSelector
-          id="search-karachi-area"
-          label="Karachi Neighbourhood"
-          value={draftFilters.area ?? ''}
-          onChange={(area: KarachiArea | '') =>
-            onDraftChange({ ...draftFilters, area: area || null })
+      <AreaSelector
+        id="search-karachi-area"
+        label="Karachi neighbourhood"
+        value={area ?? ''}
+        onChange={(next: KarachiArea | '') => onChange({ ...filters, area: next || null })}
+        allowAll
+      />
+
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+        <ToggleRow
+          label="Compatible groups"
+          hint={
+            bloodGroup
+              ? `Red cells: ${RED_CELL_DONORS[bloodGroup].join(', ')}`
+              : 'Choose a blood group first'
           }
-          allowAll
+          disabled={!bloodGroup}
+          checked={Boolean(filters.includeCompatible && bloodGroup)}
+          onChange={(v) => onChange({ ...filters, includeCompatible: v })}
         />
-
-        <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2">
-          <span className="text-sm font-semibold text-slate-800">Available donors only</span>
-          <input
-            type="checkbox"
-            checked={draftFilters.onlyAvailable}
-            onChange={(e) =>
-              onDraftChange({ ...draftFilters, onlyAvailable: e.target.checked })
-            }
-            className="h-5 w-5 rounded border-slate-300 text-red-700 focus:ring-red-700"
-          />
-        </label>
+        <ToggleRow
+          label="Nearby areas"
+          hint={area ? `All of ${zoneOf(area)} zone` : 'Choose a neighbourhood first'}
+          disabled={!area}
+          checked={Boolean(filters.includeNearby && area)}
+          onChange={(v) => onChange({ ...filters, includeNearby: v })}
+        />
+        <ToggleRow
+          label="Available now"
+          hint="Hide paused donors"
+          checked={filters.onlyAvailable}
+          onChange={(v) => onChange({ ...filters, onlyAvailable: v })}
+        />
       </div>
 
-      <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
-        <Button type="submit" variant="primary" loading={loading} className="sm:min-w-[140px]">
-          <Search className="h-4 w-4" aria-hidden="true" />
-          Search Donors
-        </Button>
-        <Button type="button" variant="outline" onClick={onClear} disabled={loading}>
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          Clear Filters
-        </Button>
-      </div>
-    </form>
+      <Button variant="ghost" onClick={onClear}>
+        <RotateCcw className="h-4 w-4" aria-hidden="true" />
+        Clear filters
+      </Button>
+    </section>
   );
 }
